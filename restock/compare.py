@@ -10,7 +10,6 @@ from .cost import Prices, cost_table, daily_cost
 from .data import demand_matrix
 from .methods import best_possible, rule_of_thumb, tabu_search
 
-
 DEFAULT_PRICES = Prices()
 
 
