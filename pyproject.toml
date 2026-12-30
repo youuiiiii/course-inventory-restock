@@ -6,7 +6,12 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=2", "pandas>=2.2"]
 
 [dependency-groups]
-dev = ["matplotlib>=3.9", "pytest>=8", "ruff>=0.8"]
+dev = [
+    "matplotlib>=3.9",
+    "openpyxl>=3.1.5",
+    "pytest>=8",
+    "ruff>=0.8",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -16,7 +21,7 @@ build-backend = "hatchling.build"
 packages = ["restock"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "docs"]
 testpaths = ["tests"]
 
 [tool.ruff]
