@@ -18,11 +18,13 @@ def load_sales(path: Path = DATA_FILE) -> pd.DataFrame:
 
 
 def demand_matrix(sales: pd.DataFrame, store: str, year: int) -> tuple[list[str], np.ndarray]:
-    """Return the product names and a (products, days) array for one store."""
+    """Return the product names and a (products, days) array for one full year."""
     rows = sales[(sales["store"] == store) & (sales["date"].dt.year == year)]
+    days = pd.date_range(f"{year}-01-01", f"{year}-12-31", name="date")
     table = rows.pivot(index="product", columns="date", values="units_sold")
+    table = table.reindex(columns=days)
 
     if table.empty or table.isna().any().any():
         raise ValueError(f"{store} has missing days in {year}")
 
-    return list(table.index), table.to_numpy()
+    return list(table.index), table.to_numpy(dtype=int)
