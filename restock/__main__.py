@@ -1,11 +1,11 @@
-"""Compare three ways to stock a store."""
+"""Compare four ways to stock a store."""
 
 import argparse
 from pathlib import Path
 
 import pandas as pd
 
-from .compare import compare_store
+from .compare import compare_all
 from .cost import Prices
 from .data import DATA_FILE, load_sales
 
@@ -20,13 +20,12 @@ def main() -> None:
     parser.add_argument("--save", type=Path, help="write the best plan to this CSV file")
     args = parser.parse_args()
 
-    sales = load_sales(args.data)
-    prices = Prices(args.leftover, args.shortage)
-    plans = [
-        plan
-        for store in sorted(sales["store"].unique())
-        for plan in compare_store(sales, store, capacity=args.space, prices=prices, seed=args.seed)
-    ]
+    try:
+        sales = load_sales(args.data)
+        prices = Prices(args.leftover, args.shortage)
+        plans = compare_all(sales, capacity=args.space, prices=prices, seed=args.seed)
+    except (OSError, ValueError) as problem:
+        parser.error(str(problem))
 
     results = pd.DataFrame(
         {
@@ -45,7 +44,7 @@ def main() -> None:
         rows = [
             {"store": plan.store, "product": product, "stock": level}
             for plan in plans
-            if plan.method == "Best possible"
+            if plan.method == "Exact best"
             for product, level in zip(plan.products, plan.levels)
         ]
         pd.DataFrame(rows).to_csv(args.save, index=False)

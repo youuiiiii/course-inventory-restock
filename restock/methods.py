@@ -1,21 +1,42 @@
-"""Three ways to share a store's shelf space between its products."""
+"""Four ways to share a store's shelf space between its products."""
 
 import heapq
 
 import numpy as np
 
-from .cost import table_cost
+from .cost import Prices, table_cost
 
 
-def rule_of_thumb(demand: np.ndarray, capacity: int, buffer: float = 1.5) -> np.ndarray:
-    """Average sales plus half, shrunk evenly when the shelf is too small."""
-    wanted = demand.mean(axis=1) * buffer
-    scale = min(1.0, capacity / wanted.sum())
-    return np.floor(wanted * scale).astype(int)
+def fit(wanted: np.ndarray, capacity: int) -> np.ndarray:
+    """Shrink a plan evenly when the shelf is too small, and round it to whole units.
+
+    Rounding everything down would leave shelf space empty. The units that are
+    left go to the products that lost the largest part.
+    """
+    wanted = wanted * min(1.0, capacity / max(wanted.sum(), 1))
+    levels = np.floor(wanted).astype(int)
+    spare = round(wanted.sum()) - levels.sum()
+    levels[np.argsort(levels - wanted, kind="stable")[:spare]] += 1
+    return levels
 
 
-def best_possible(table: np.ndarray, capacity: int) -> np.ndarray:
-    """The cheapest plan, found one unit at a time.
+def rule_of_thumb(demand: np.ndarray, capacity: int) -> np.ndarray:
+    """Average sales plus half."""
+    return fit(demand.mean(axis=1) * 1.5, capacity)
+
+
+def cost_rule(demand: np.ndarray, capacity: int, prices: Prices) -> np.ndarray:
+    """Enough for most days. How many days follows from the two prices.
+
+    If a lost sale costs five times a leftover, it pays to have enough on five
+    out of six days. With enough space this is the best plan for every product.
+    """
+    enough = prices.shortage / (prices.shortage + prices.leftover)
+    return fit(np.quantile(demand, enough, axis=1, method="inverted_cdf"), capacity)
+
+
+def exact_best(table: np.ndarray, capacity: int) -> np.ndarray:
+    """The cheapest plan for the days it was given, found one unit at a time.
 
     Each extra unit of a product saves no more than the unit before it, so
     always adding the unit that saves the most gives the true optimum. That

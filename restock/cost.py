@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from math import isfinite
 
 import numpy as np
 
@@ -9,6 +10,10 @@ class Prices:
 
     leftover: float = 1.0  # one unit too many: storage and tied-up money
     shortage: float = 5.0  # one unit too few: a lost sale
+
+    def __post_init__(self) -> None:
+        if not all(isfinite(price) and price > 0 for price in (self.leftover, self.shortage)):
+            raise ValueError("A leftover and a shortage must both cost more than zero")
 
 
 def daily_cost(levels: np.ndarray, demand: np.ndarray, prices: Prices) -> float:
