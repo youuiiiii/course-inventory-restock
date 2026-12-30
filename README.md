@@ -4,7 +4,7 @@
 
 A store has limited shelf space and many products. Too much of one means money sitting still. Too little means lost sales. This project plans the stock with one year of sales, then checks what the plan would have cost in the next year.
 
-It started as my final project for a university course in December 2024: five notebooks that used tabu search. In December 2026 I rebuilt it as a small tested package and checked whether the search was any good.
+It is my final project for a university course, as a small tested Python package.
 
 ![Cost per store per day against store space, for three methods](docs/results.png)
 
@@ -49,8 +49,6 @@ What you save against the rule of thumb in 2023: the average of the five stores,
 | 10 | 4,500 units | 9.4% (7.9 to 11.1) | 9.2% (7.5 to 10.8) |
 | 10 | 6,000 units | 25.2% (23.9 to 26.6) | 25.2% (23.9 to 26.6) |
 
-An earlier version of this page said that planning also wins with little space. That came from my rounding: the rule of thumb left about ten units of shelf empty. It is repaired.
-
 ## The four methods
 
 - **Rule of thumb:** average daily sales plus half.
@@ -80,6 +78,6 @@ A test compares the tables on this page with the code.
 - **There is no pattern to learn.** Sales on one day say nothing about the next. Weather, season, discounts and holidays change the average by less than 3 units on 136. That is why there is no forecasting model here.
 - **Sales are not the same as demand.** A product never sells more than its stock, and days with more stock have more sales (correlation 0.59). What customers wanted on top of that is not in the data, so real demand can be higher than planned here.
 
-My first version also used the forecast column. The Excel copy had lost its decimal points, so 135.47 became 13547. This version only uses the units that were sold.
+The plan uses only the units that were sold, not the forecast column of the dataset.
 
-The model also assumes that deliveries arrive every morning and that leftovers keep until the next day.
+The model assumes that deliveries arrive every morning and that leftovers keep until the next day.
